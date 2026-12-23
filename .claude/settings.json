@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "mcp__alpaca__place_stock_order",
+      "mcp__alpaca__place_option_order",
+      "mcp__alpaca__place_crypto_order",
+      "mcp__alpaca__close_position",
+      "mcp__alpaca__close_all_positions"
+    ]
+  }
+}

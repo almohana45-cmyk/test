@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+data/
+trader/
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+node_modules/
+frontend/dist/
+.DS_Store
+.claude/settings.local.json
+*.egg-info/

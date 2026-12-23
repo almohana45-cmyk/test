@@ -1,0 +1,17 @@
+services:
+  falcon:
+    build: .
+    env_file: .env            # must set FALCON_ACCESS_TOKEN (24+ characters)
+    environment:
+      FALCON_HOST: 0.0.0.0    # inside the container only
+    ports:
+      - "127.0.0.1:8787:8787" # never published beyond this machine
+    volumes:
+      - falcon-data:/app/data
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+volumes:
+  falcon-data:

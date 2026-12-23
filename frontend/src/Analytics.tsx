@@ -4,7 +4,7 @@ import { EquityCurve } from "./Chart";
 import type { Group, Performance, Summary } from "./types";
 import { Empty, N, num, Stat, signed, usd, useT } from "./ui";
 
-type Entry = { id: string; kind: string; created: string; dataset: string };
+type Entry = { id: string; kind: string; created: string; dataset: string; headline?: { costs?: string } };
 type Report = { kind: string; dataset: string; summary?: Summary; breakdown?: Record<string, Group[]>; oos?: { summary: Summary; breakdown: Record<string, Group[]> }; holdout?: { range: string[]; summary?: Summary } };
 
 function Summary_({ s }: { s: Summary }) {
@@ -44,7 +44,7 @@ export default function Analytics({ perf }: { perf: Performance | null }) {
     <section className="panel"><h2>{t("paper_results")}</h2>{perf && <><Summary_ s={perf.summary} />{!!perf.summary.trades && <Breakdown data={perf.breakdown} />}</>}</section>
     <section className="panel"><h2>{t("backtests")}</h2>
       {!list.length && <Empty>{t("no_backtests")}</Empty>}
-      <div className="row wrap">{list.map((e) => <button key={e.id} onClick={() => api<Report>(`/backtests/${e.id}`).then(setRep)}><N>{e.kind} {e.created.slice(0, 16).replace("T", " ")}</N></button>)}</div>
+      <div className="row wrap">{list.map((e) => <button key={e.id} onClick={() => api<Report>(`/backtests/${e.id}`).then(setRep)}><N>{e.kind} {e.created.slice(0, 16).replace("T", " ")} · {e.dataset.split(":")[0]}{e.headline?.costs ? ` · ${e.headline.costs}` : ""}</N></button>)}</div>
       {rep && body && <><h3>{t(rep.oos ? "out_sample" : "in_sample")}</h3><p className="note" dir="ltr">{rep.dataset}</p><Summary_ s={body.summary} /><Breakdown data={body.breakdown} /></>}
       {rep?.holdout?.summary && <><h3>Holdout <N>{rep.holdout.range.join(" → ")}</N></h3><Summary_ s={rep.holdout.summary} /></>}
     </section>

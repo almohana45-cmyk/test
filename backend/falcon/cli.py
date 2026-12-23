@@ -74,7 +74,7 @@ def _save(env: Env, kind: str, dataset, body: dict, headline: dict) -> None:
     d = env.falcon_data_dir / "backtests"
     d.mkdir(parents=True, exist_ok=True)
     now = datetime.now(UTC)
-    p = d / f"{now:%Y%m%d-%H%M%S}-{kind}.json"
+    p = d / f"{now:%Y%m%d-%H%M%S-%f}-{kind}.json"      # microseconds: two runs in one second must both survive
     p.write_text(json.dumps({"kind": kind, "created": now.isoformat(), "dataset": f"{dataset.source}: {dataset.info}",
                              "headline": headline, **body}))
     print("saved", p)
@@ -127,7 +127,7 @@ def backtest(a) -> int:
     print(f"{ds.source}: {ds.info}\nIN-SAMPLE result (parameters were not chosen on separate data):")
     _show(rep["summary"])
     _save(env, "backtest", ds, {**rep, "profile": p.model_dump()},
-          {k: rep["summary"][k] for k in ("trades", "expectancy_r", "win_rate", "verdict")})
+          {k: rep["summary"][k] for k in ("trades", "expectancy_r", "win_rate", "verdict")} | {"costs": a.costs})
     return 0
 
 
@@ -148,7 +148,7 @@ def walkforward(a) -> int:
     print("score calibrated as a probability:", out["calibration"]["calibrated"])
     s = out["oos"]["summary"]
     _save(env, "walkforward", ds, {**out, "profile": p.model_dump()},
-          {k: s[k] for k in ("trades", "expectancy_r", "win_rate", "verdict")})
+          {k: s[k] for k in ("trades", "expectancy_r", "win_rate", "verdict")} | {"costs": a.costs})
     return 0
 
 

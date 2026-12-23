@@ -215,3 +215,13 @@ def test_candidates_are_point_in_time_and_split_safe(tmp_path):
     ds = Dataset(st, "x")
     (sym, ctx, bars), = ds.load(days[-1])
     assert sym == "GAP" and ctx.prev_close == 2.0 and ctx.volume_profile is None and len(bars) == 1
+
+
+def test_two_reports_saved_in_the_same_second_are_both_kept(tmp_path):
+    from types import SimpleNamespace
+
+    from falcon.cli import _save
+    env, ds = SimpleNamespace(falcon_data_dir=tmp_path), SimpleNamespace(source="x", info="")
+    for _ in range(2):
+        _save(env, "backtest", ds, {}, {})
+    assert len(list((tmp_path / "backtests").iterdir())) == 2

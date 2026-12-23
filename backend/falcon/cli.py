@@ -93,13 +93,18 @@ def download(a) -> int:
     from .data.alpaca import AlpacaData
     from .data.barstore import BarStore
     from .data.barstore import download as run
+    from .data.yahoo import YahooData
     env = _env()
+    cfg = _profile(env).strategy
 
     async def go():
-        api = AlpacaData(env.alpaca_api_key.get_secret_value(), env.alpaca_secret_key.get_secret_value(), a.feed)
+        api = (YahooData(cfg.min_price, cfg.max_price) if a.provider == "yahoo" else
+               AlpacaData(env.alpaca_api_key.get_secret_value(), env.alpaca_secret_key.get_secret_value(), a.feed))
         try:
-            await run(api, BarStore(env.falcon_data_dir / "bars.sqlite"), a.start, a.end, _profile(env).strategy, a.feed,
-                      min_gap_pct=a.min_gap, top_per_day=a.top)
+            await run(api, BarStore(env.falcon_data_dir / "bars.sqlite"), a.start, a.end, cfg, a.feed,
+                      source="yahoo" if a.provider == "yahoo" else None, min_gap_pct=a.min_gap, top_per_day=a.top)
+            if getattr(api, "failed", None):
+                print(f"incomplete or missing at Yahoo: {len(api.failed)} symbols: {' '.join(sorted(api.failed)[:20])}")
         finally:
             await api.aclose()
     asyncio.run(go())
@@ -155,13 +160,15 @@ def main() -> None:
     d = sub.add_parser("download")
     d.add_argument("--start", type=date.fromisoformat, required=True)
     d.add_argument("--end", type=date.fromisoformat, required=True)
+    d.add_argument("--provider", choices=["alpaca", "yahoo"], default="alpaca",
+                   help="yahoo: no account needed, about 3 weeks of usable 1-minute data, research only")
     d.add_argument("--feed", choices=["sip", "iex"], default="sip")
     d.add_argument("--min-gap", type=float, default=4.0)
     d.add_argument("--top", type=int, default=30, help="candidates per day")
     d.set_defaults(fn=download)
     for f in (backtest, walkforward):
         s = sub.add_parser(f.__name__)
-        s.add_argument("--dataset", default="alpaca-sip")
+        s.add_argument("--dataset", default="alpaca-sip", help="alpaca-sip | alpaca-iex | yahoo")
         s.add_argument("--start", type=date.fromisoformat)
         s.add_argument("--end", type=date.fromisoformat)
         s.add_argument("--costs", choices=["sahm", "alpaca"], default="sahm")

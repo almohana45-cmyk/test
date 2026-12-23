@@ -1,8 +1,8 @@
 .env
 .env.*
 !.env.example
-data/
-trader/
+/data/
+/trader/
 __pycache__/
 *.pyc
 .venv/
